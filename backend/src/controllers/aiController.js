@@ -1,6 +1,6 @@
-const Transaction = require("../models/Transaction");
+﻿const Transaction = require("../../models/Transaction");
 const axios = require("axios");
-require("dotenv").configure();
+require("dotenv").config();
 
 const processCopilotQuery = async(req,res)=>{
     try{
@@ -101,3 +101,4 @@ const processCopilotQuery = async(req,res)=>{
 };
 
 module.exports = {processCopilotQuery};
+

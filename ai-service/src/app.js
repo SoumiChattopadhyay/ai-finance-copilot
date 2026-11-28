@@ -1,6 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+
+const copilotRoutes = require("./routes/copilotRoutes");
 
 const app = express();
 
@@ -13,6 +15,8 @@ app.get("/api/health", (req, res) => {
     message: "AI Service is running",
   });
 });
+
+app.use("/api/copilot", copilotRoutes);
 
 const PORT = process.env.PORT || 5001;
 

@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,NavLink } from "react-router-dom";
 import { transactionAPI } from "../../services/api";
 
 import TransactionList from "../Transactions/TransactionList";
@@ -189,9 +189,14 @@ function Dashboard() {
                     Fraud Detection
                 </a>
 
-                <a className="sidebar-link" href="#copilot">
-                    AI Copilot
-                </a>
+                <NavLink
+                        to="/copilot"
+                        className={({ isActive }) =>
+                            `sidebar-link ${isActive ? "active" : ""}`
+                        }
+                    >
+                        ✦ AI Copilot
+                    </NavLink>
 
                 <div className="sidebar-bottom">
                     <p>Personal Finance</p>

@@ -68,3 +68,10 @@ export const transactionAPI = {
     });
   },
 };
+export const copilotAPI = {
+    sendMessage: (query) =>
+        apiRequest("/copilot", {
+            method: "POST",
+            body: JSON.stringify({ query }),
+        }),
+};

@@ -1,20 +1,58 @@
 ﻿const { generateCopilotResponse } = require("../services/openrouterService");
 const { sampleTransactionContext } = require("../data/sampleTransactions");
 
+const ALLOWED_INSIGHT_TYPES = [
+  "general",
+  "monthly_summary",
+  "unusual_spending",
+  "category_analysis",
+  "savings_recommendations",
+];
+
 const handleCopilotQuery = async (req, res) => {
   try {
     const {
       query,
+      insightType = "general",
+      period,
       transactionContext,
       transactions,
       totalTransactionCount,
       useSampleData,
     } = req.body || {};
 
+    // Validate user query
     if (typeof query !== "string" || !query.trim() || query.length > 5000) {
       return res.status(400).json({
         success: false,
         message: "Please provide a valid query (1 to 5000 characters).",
+      });
+    }
+
+    // Validate insight type
+    if (!ALLOWED_INSIGHT_TYPES.includes(insightType)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid insight type.",
+      });
+    }
+
+    // Validate reporting period, if supplied
+    if (
+      period !== undefined &&
+      (
+        !period ||
+        !Number.isInteger(period.month) ||
+        period.month < 1 ||
+        period.month > 12 ||
+        !Number.isInteger(period.year) ||
+        period.year < 1900 ||
+        period.year > 9999
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid reporting period. Provide a valid month and year.",
       });
     }
 
@@ -43,13 +81,33 @@ const handleCopilotQuery = async (req, res) => {
       usedSampleData = true;
     }
 
-    const result = await generateCopilotResponse(query.trim(), effectiveContext);
+    if (!Array.isArray(effectiveContext?.transactions)) {
+      return res.status(400).json({
+        success: false,
+        message: "Transaction context must contain a transactions array.",
+      });
+    }
+
+    console.log("Incoming transactionContext:", transactionContext);
+    console.log("Effective context:", effectiveContext);
+    console.log(
+      "Effective transactions:",
+      effectiveContext?.transactions?.length
+    );
+
+    const result = await generateCopilotResponse(
+      query.trim(),
+      effectiveContext,
+      insightType,
+      period
+    );
 
     return res.status(200).json({
       success: true,
       answer: result.answer,
       data: {
         query: query.trim(),
+        insightType,
         answer: result.answer,
         model: result.modelUsed,
         usedSampleData,

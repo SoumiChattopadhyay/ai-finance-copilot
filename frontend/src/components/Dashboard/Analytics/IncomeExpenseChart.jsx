@@ -1,4 +1,3 @@
-
 import {
     ResponsiveContainer,
     BarChart,
@@ -12,12 +11,84 @@ import {
 
 import "./IncomeExpenseChart.css";
 
-function IncomeExpenseChart({ transactions = [], isLoading = false }) {
+function IncomeExpenseChart({
+    transactions = [],
+    isLoading = false,
+    period = "monthly",
+    onPeriodChange
+}) {
 
-    // Prepare the last six months
+    // Convert date into local YYYY-MM-DD format
+    const getLocalDateKey = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    };
+
+    // =========================================
+    // WEEKLY DATA - LAST 7 DAYS
+    // =========================================
+
+    const getWeeklyData = () => {
+        const today = new Date();
+        const days = [];
+
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate() - i
+            );
+
+            days.push({
+                label: date.toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    day: "numeric"
+                }),
+                dateKey: getLocalDateKey(date),
+                income: 0,
+                expenses: 0
+            });
+        }
+
+        transactions.forEach((transaction) => {
+
+            if (transaction.status !== "Success") return;
+
+            const transactionDate = new Date(
+                transaction.transactionDateTime || transaction.date
+            );
+
+            if (Number.isNaN(transactionDate.getTime())) return;
+
+            const dateKey = getLocalDateKey(transactionDate);
+
+            const matchingDay = days.find(
+                (day) => day.dateKey === dateKey
+            );
+
+            if (!matchingDay) return;
+
+            const amount = Number(transaction.amount) || 0;
+
+            if (transaction.type === "Income") {
+                matchingDay.income += amount;
+            } else if (transaction.type === "Expense") {
+                matchingDay.expenses += amount;
+            }
+        });
+
+        return days;
+    };
+
+    // =========================================
+    // MONTHLY DATA - LAST 6 MONTHS
+    // =========================================
+
     const getMonthlyData = () => {
         const today = new Date();
-
         const months = [];
 
         for (let i = 5; i >= 0; i--) {
@@ -28,7 +99,7 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
             );
 
             months.push({
-                month: date.toLocaleDateString("en-IN", {
+                label: date.toLocaleDateString("en-IN", {
                     month: "short"
                 }),
                 year: date.getFullYear(),
@@ -38,8 +109,8 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
             });
         }
 
-        // Include successful transactions only
         transactions.forEach((transaction) => {
+
             if (transaction.status !== "Success") return;
 
             const transactionDate = new Date(
@@ -68,17 +139,30 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
         return months;
     };
 
-    const monthlyData = getMonthlyData();
+    // Select data according to selected period
+    const chartData =
+        period === "weekly"
+            ? getWeeklyData()
+            : getMonthlyData();
 
+    const hasChartData = chartData.some(
+        (item) => item.income > 0 || item.expenses > 0
+    );
+
+    // Currency formatter
     const formatCurrency = (value) =>
         `₹${Number(value).toLocaleString("en-IN")}`;
 
-    // Custom tooltip
+    // Custom Tooltip
     const CustomTooltip = ({ active, payload, label }) => {
-        if (!active || !payload || !payload.length) return null;
+
+        if (!active || !payload || !payload.length) {
+            return null;
+        }
 
         return (
             <div className="income-expense-tooltip">
+
                 <p className="tooltip-month">{label}</p>
 
                 {payload.map((item) => (
@@ -89,37 +173,81 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
                         {item.name}: {formatCurrency(item.value)}
                     </p>
                 ))}
+
             </div>
         );
     };
 
     return (
         <section className="income-expense-chart-card">
+
+            {/* Header */}
             <div className="chart-header">
+
                 <div>
                     <h2>Income vs Expenses</h2>
-                    <p>Monthly comparison of your financial activity.</p>
+
+                    <p>
+                        {period === "weekly"
+                            ? "Daily comparison of your financial activity."
+                            : "Monthly comparison of your financial activity."}
+                    </p>
                 </div>
 
-                <span className="chart-period">Last 6 Months</span>
+                {/* Period Filter */}
+                <div className="chart-period-filter">
+
+                    <button
+                        type="button"
+                        className={
+                            period === "weekly" ? "active" : ""
+                        }
+                        onClick={() => onPeriodChange?.("weekly")}
+                        aria-pressed={period === "weekly"}
+                    >
+                        Weekly
+                    </button>
+
+                    <button
+                        type="button"
+                        className={
+                            period === "monthly" ? "active" : ""
+                        }
+                        onClick={() => onPeriodChange?.("monthly")}
+                        aria-pressed={period === "monthly"}
+                    >
+                        Monthly
+                    </button>
+
+                </div>
+
             </div>
 
+            {/* Chart Content */}
             {isLoading ? (
+
                 <div className="chart-message">
                     Loading financial data...
                 </div>
-            ) : transactions.length === 0 ? (
+
+            ) : !hasChartData ? (
+
                 <div className="chart-message">
                     No transaction data available.
+
                     <span>
-                        Add transactions to view your monthly comparison.
+                        No successful transactions found for this period.
                     </span>
                 </div>
+
             ) : (
+
                 <div className="income-expense-chart">
+
                     <ResponsiveContainer width="100%" height="100%">
+
                         <BarChart
-                            data={monthlyData}
+                            data={chartData}
                             margin={{
                                 top: 15,
                                 right: 15,
@@ -128,6 +256,7 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
                             }}
                             barGap={8}
                         >
+
                             <CartesianGrid
                                 strokeDasharray="3 3"
                                 vertical={false}
@@ -135,15 +264,21 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
                             />
 
                             <XAxis
-                                dataKey="month"
-                                tick={{ fill: "#777087", fontSize: 12 }}
+                                dataKey="label"
+                                tick={{
+                                    fill: "#777087",
+                                    fontSize: 12
+                                }}
                                 axisLine={false}
                                 tickLine={false}
                             />
 
                             <YAxis
                                 tickFormatter={formatCurrency}
-                                tick={{ fill: "#777087", fontSize: 11 }}
+                                tick={{
+                                    fill: "#777087",
+                                    fontSize: 11
+                                }}
                                 axisLine={false}
                                 tickLine={false}
                                 width={85}
@@ -168,10 +303,15 @@ function IncomeExpenseChart({ transactions = [], isLoading = false }) {
                                 radius={[5, 5, 0, 0]}
                                 maxBarSize={35}
                             />
+
                         </BarChart>
+
                     </ResponsiveContainer>
+
                 </div>
+
             )}
+
         </section>
     );
 }

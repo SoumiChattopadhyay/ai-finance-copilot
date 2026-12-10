@@ -1,4 +1,3 @@
-
 .income-expense-chart-card {
     background: #ffffff;
     border: 1px solid #e8e4ef;
@@ -6,6 +5,7 @@
     padding: 24px;
     margin-bottom: 25px;
     box-shadow: 0 3px 12px rgba(40, 25, 80, 0.04);
+    min-width: 0;
 }
 
 .chart-header {
@@ -28,20 +28,54 @@
     font-size: 13px;
 }
 
-.chart-period {
-    padding: 8px 12px;
-    border-radius: 8px;
+/* Weekly / Monthly Filter */
+
+.chart-period-filter {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px;
     background: #f3efff;
-    color: #7045e8;
+    border-radius: 9px;
+    flex-shrink: 0;
+}
+
+.chart-period-filter button {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #777087;
+    padding: 8px 14px;
+    border-radius: 7px;
     font-size: 12px;
     font-weight: 600;
-    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
+
+.chart-period-filter button:hover {
+    color: #7045e8;
+}
+
+.chart-period-filter button.active {
+    background: #7045e8;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(112, 69, 232, 0.2);
+}
+
+.chart-period-filter button:focus-visible {
+    outline: 2px solid #7045e8;
+    outline-offset: 2px;
+}
+
+/* Chart */
 
 .income-expense-chart {
     width: 100%;
     height: 320px;
 }
+
+/* Tooltip */
 
 .income-expense-tooltip {
     background: #ffffff;
@@ -63,6 +97,8 @@
     margin-bottom: 8px;
 }
 
+/* Loading and Empty States */
+
 .chart-message {
     min-height: 250px;
     display: flex;
@@ -80,6 +116,8 @@
     font-size: 12px;
 }
 
+/* Responsive */
+
 @media (max-width: 600px) {
     .income-expense-chart-card {
         padding: 16px;
@@ -88,6 +126,14 @@
     .chart-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .chart-period-filter {
+        width: 100%;
+    }
+
+    .chart-period-filter button {
+        flex: 1;
     }
 
     .income-expense-chart {

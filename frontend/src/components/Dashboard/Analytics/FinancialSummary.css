@@ -1,3 +1,4 @@
+/* Financial Summary Layout */
 
 .financial-summary-grid {
     display: grid;
@@ -6,32 +7,58 @@
     margin-bottom: 28px;
 }
 
+/* Summary Card */
+
 .financial-summary-card {
+    min-width: 0;
+    padding: 22px;
     background: #ffffff;
     border: 1px solid #e8e4ef;
-    border-radius: 13px;
-    padding: 22px;
+    border-radius: 14px;
     box-shadow: 0 3px 12px rgba(40, 25, 80, 0.04);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    min-width: 0;
 }
 
 .financial-summary-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 6px 18px rgba(40, 25, 80, 0.08);
+    box-shadow: 0 8px 22px rgba(40, 25, 80, 0.09);
+}
+
+/* Card Header */
+
+.summary-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 .summary-title {
     margin: 0;
     color: #777087;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
+.summary-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #eee8ff;
+    color: #7045e8;
+    font-size: 18px;
+    font-weight: 750;
+    flex-shrink: 0;
+}
+
+/* Values */
+
 .summary-value {
-    margin: 14px 0 7px;
+    margin: 16px 0 7px;
     font-size: 25px;
-    font-weight: 700;
+    font-weight: 750;
     color: #211747;
     overflow-wrap: anywhere;
 }
@@ -39,23 +66,48 @@
 .summary-description {
     color: #9690a5;
     font-size: 12px;
+    line-height: 1.5;
 }
+
+/* Individual Card Colors */
 
 .financial-summary-card.income .summary-value {
     color: #25874e;
+}
+
+.financial-summary-card.income .summary-icon {
+    color: #25874e;
+    background: #eaf8f0;
 }
 
 .financial-summary-card.expenses .summary-value {
     color: #b52b40;
 }
 
+.financial-summary-card.expenses .summary-icon {
+    color: #b52b40;
+    background: #fff0f1;
+}
+
 .financial-summary-card.balance .summary-value {
     color: #211747;
 }
 
-.financial-summary-card.transactions .summary-value {
+.financial-summary-card.balance .summary-icon {
     color: #7045e8;
+    background: #eee8ff;
 }
+
+.financial-summary-card.savings .summary-value {
+    color: #25874e;
+}
+
+.financial-summary-card.savings .summary-icon {
+    color: #25874e;
+    background: #eaf8f0;
+}
+
+/* Responsive Layout */
 
 @media (max-width: 1100px) {
     .financial-summary-grid {
@@ -66,5 +118,14 @@
 @media (max-width: 600px) {
     .financial-summary-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .financial-summary-card {
+        padding: 18px;
+    }
+
+    .summary-value {
+        font-size: 23px;
     }
 }
